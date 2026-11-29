@@ -1,12 +1,12 @@
 # Intro
 
-shimmerstuff is a shimmer reverb and a shimmer delay in one plugin, with input and wet effects and a routing view. Shimmer means the tail is pitch shifted (for example up an octave) and fed back, so it climbs as it fades.
+Purrrverb is a shimmer reverb and a shimmer delay in one plugin, with input and wet effects and a routing view. Shimmer means the tail is pitch shifted (for example up an octave) and fed back, so it climbs as it fades.
 
 It is free and open source, made by Studio 87. It collects nothing and works fully offline.
 
 # Quick start
 
-- Put shimmerstuff on a pad, a vocal or a synth. Pick a main preset at the top right.
+- Put Purrrverb on a pad, a vocal or a synth. Pick a main preset at the top right.
 - Reverb tab: choose a type, then drag the yellow dot in the decay view (sideways for Decay, up and down for Size).
 - Delay tab: set Time and Feedback; Shift sets how far each repeat climbs or falls in pitch.
 - FX and Routing tab: drag the boxes to run reverb and delay in series or side by side.
