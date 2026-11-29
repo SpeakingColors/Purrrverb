@@ -32,8 +32,8 @@ Call Stack (most recent call first):
 -- Looking for pthread_create in pthread
 -- Looking for pthread_create in pthread - not found
 -- Found Threads: TRUE
--- Configuring done (136.2s)
--- Generating done (0.2s)
+-- Configuring done (122.5s)
+-- Generating done (0.1s)
 CMake Warning (unused-cli):
   Manually-specified variables were not used by the project:
 
@@ -41,7 +41,7 @@ CMake Warning (unused-cli):
 
 
 -- Build files have been written to: D:/a/Purrrverb/Purrrverb/build
-MSBuild version 18.12.2-1.26514.2+04f6ca984 for .NET Framework
+MSBuild version 18.12.3-1.26559.12+8df097b6f for .NET Framework
 
   Checking File Globs
   1>Checking Build System
@@ -55,10 +55,10 @@ MSBuild version 18.12.2-1.26514.2+04f6ca984 for .NET Framework
   -- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
   -- Detecting CXX compile features
   -- Detecting CXX compile features - done
-  -- Configuring done (1.6s)
+  -- Configuring done (1.7s)
   -- Generating done (0.0s)
   -- Build files have been written to: D:/a/Purrrverb/Purrrverb/build/vst3_helpers/Shimmerstuff
-  MSBuild version 18.12.2-1.26514.2+04f6ca984 for .NET Framework
+  MSBuild version 18.12.3-1.26559.12+8df097b6f for .NET Framework
   
     1>Checking Build System
     Building Custom Rule D:/a/Purrrverb/Purrrverb/build/_deps/juce-src/extras/Build/CMake/juce_vst3_helper/CMakeLists.txt
