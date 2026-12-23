@@ -1,6 +1,6 @@
 -- Building for: Visual Studio 18 2026
--- The C compiler identification is MSVC 19.52.37029.0
--- The CXX compiler identification is MSVC 19.52.37029.0
+-- The C compiler identification is MSVC 19.52.37032.0
+-- The CXX compiler identification is MSVC 19.52.37032.0
 -- Detecting C compiler ABI info
 -- Detecting C compiler ABI info - done
 -- Check for working C compiler: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
@@ -32,7 +32,7 @@ Call Stack (most recent call first):
 -- Looking for pthread_create in pthread
 -- Looking for pthread_create in pthread - not found
 -- Found Threads: TRUE
--- Configuring done (122.5s)
+-- Configuring done (139.1s)
 -- Generating done (0.1s)
 CMake Warning (unused-cli):
   Manually-specified variables were not used by the project:
@@ -41,7 +41,7 @@ CMake Warning (unused-cli):
 
 
 -- Build files have been written to: D:/a/Purrrverb/Purrrverb/build
-MSBuild version 18.12.3-1.26559.12+8df097b6f for .NET Framework
+MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
 
   Checking File Globs
   1>Checking Build System
@@ -49,16 +49,16 @@ MSBuild version 18.12.3-1.26559.12+8df097b6f for .NET Framework
   Building Custom Rule D:/a/Purrrverb/Purrrverb/CMakeLists.txt
   Building VST3 manifest helper for Shimmerstuff
   Shimmerstuff_rc_lib.vcxproj -> D:\a\Purrrverb\Purrrverb\build\Shimmerstuff_rc_lib.dir\Release\Shimmerstuff_rc_lib.lib
-  -- The CXX compiler identification is MSVC 19.52.37029.0
+  -- The CXX compiler identification is MSVC 19.52.37032.0
   -- Detecting CXX compiler ABI info
   -- Detecting CXX compiler ABI info - done
   -- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
   -- Detecting CXX compile features
   -- Detecting CXX compile features - done
-  -- Configuring done (1.7s)
+  -- Configuring done (2.1s)
   -- Generating done (0.0s)
   -- Build files have been written to: D:/a/Purrrverb/Purrrverb/build/vst3_helpers/Shimmerstuff
-  MSBuild version 18.12.3-1.26559.12+8df097b6f for .NET Framework
+  MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
   
     1>Checking Build System
     Building Custom Rule D:/a/Purrrverb/Purrrverb/build/_deps/juce-src/extras/Build/CMake/juce_vst3_helper/CMakeLists.txt
@@ -179,7 +179,6 @@ D:\a\Purrrverb\Purrrverb\build\_deps\juce-src\modules\juce_gui_basics\juce_gui_b
   juce_audio_plugin_client_VST2.cpp
   juce_audio_plugin_client_VST3.cpp
   Building Custom Rule D:/a/Purrrverb/Purrrverb/CMakeLists.txt
-  reverb_test.cpp
 C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244: 'initializing': conversion from '_Ty' to '_Ty2', possible loss of data [D:\a\Purrrverb\Purrrverb\build\preset_test.vcxproj]
 C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         with [D:\a\Purrrverb\Purrrverb\build\preset_test.vcxproj]
 C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         [ [D:\a\Purrrverb\Purrrverb\build\preset_test.vcxproj]
@@ -202,6 +201,7 @@ C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025
               D:\a\Purrrverb\Purrrverb\src\Presets.h(19,39):
               see the first reference to 'std::pair<const char *,float>::pair' in 'ssp::reverbPresets'
   
+  reverb_test.cpp
   preset_test.vcxproj -> D:\a\Purrrverb\Purrrverb\build\Release\preset_test.exe
   fx_test.vcxproj -> D:\a\Purrrverb\Purrrverb\build\Release\fx_test.exe
   reverb_test.vcxproj -> D:\a\Purrrverb\Purrrverb\build\Release\reverb_test.exe
