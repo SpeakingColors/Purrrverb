@@ -187,6 +187,26 @@ struct TabButton : public juce::Button
     void paintButton(juce::Graphics&, bool hi, bool down) override;
 };
 
+// The on/off light of the Home tab: a round LED inside a flat button, glowing in the colour of its effect
+struct LedButton : public juce::Button
+{
+    LedButton() : juce::Button({}) { setClickingTogglesState(true); }
+    juce::Colour led { 0xffffd100 };
+    void paintButton(juce::Graphics& g, bool hi, bool down) override
+    {
+        // a rounded rectangle like a physical hardware button, with the light set into it
+        auto r = getLocalBounds().toFloat().reduced(1.f); if (down) r = r.translated(0.f, 1.f);
+        g.setGradientFill(juce::ColourGradient(juce::Colour(hi ? 0xff32343d : 0xff2b2d35), 0.f, r.getY(), juce::Colour(0xff17181c), 0.f, r.getBottom(), false)); g.fillRoundedRectangle(r, 8.f);
+        g.setColour(juce::Colours::white.withAlpha(.10f)); g.drawRoundedRectangle(r.reduced(1.f), 7.f, 1.f);
+        g.setColour(juce::Colours::black.withAlpha(.8f)); g.drawRoundedRectangle(r, 8.f, 1.2f);
+        const auto c = r.getCentre(); const bool on = getToggleState();
+        if (on) { g.setColour(led.withAlpha(.20f)); g.fillEllipse(c.x - 15.f, c.y - 15.f, 30.f, 30.f); }
+        g.setColour(on ? led : juce::Colour(0xff0d0e11)); g.fillEllipse(c.x - 8.f, c.y - 8.f, 16.f, 16.f);
+        g.setColour(juce::Colours::white.withAlpha(on ? .5f : .08f)); g.fillEllipse(c.x - 4.f, c.y - 6.f, 6.f, 4.f);
+        g.setColour(juce::Colours::black.withAlpha(.6f)); g.drawEllipse(c.x - 8.f, c.y - 8.f, 16.f, 16.f, 1.f);
+    }
+};
+
 class Body : public juce::Component
 {
 public:
@@ -214,18 +234,21 @@ private:
     void updateTabComboText();
     ShimmerstuffProcessor& proc;
     ShimLook laf;
-    int tab = 0, sub[4] = { 0, 0, 0, 0 }, editFx = 0;
+    int tab = 4, sub[5] = { 0, 0, 0, 0, 0 }, editFx = 0;      // tab 4 is Home: shown first, but index 4 keeps the other indexes as they were
     struct Pn { juce::Rectangle<int> r; int num; juce::String title, sub; };
     std::vector<Pn> panels;
-    TabButton tabBtn[4]; juce::TextButton subBtn[4][2], pPrev { "<" }, pNext { ">" }, pSave { "SAVE" }, pMore { "..." }, bGuide { "GUIDE" }, bSet { "SETTINGS" }, bAbout { "ABOUT & SUPPORT" }, mainSave { "SAVE" }, turnOn { "TURN IT ON" }, peakReset { "PEAK RESET" };
+    TabButton tabBtn[5]; juce::TextButton subBtn[5][2], pPrev { "<" }, pNext { ">" }, pSave { "SAVE" }, pMore { "..." }, bGuide { "GUIDE" }, bSet { "SETTINGS" }, bAbout { "ABOUT & SUPPORT" }, mainSave { "SAVE" }, turnOn { "TURN IT ON" }, peakReset { "PEAK RESET" };
     juce::ComboBox tabCombo, mainCombo;
     std::vector<int> comboIds; std::vector<juce::File> userFiles, userMain;
-    std::vector<float> selSnap[4]; juce::String selLabel[4];
+    std::vector<float> selSnap[5]; juce::String selLabel[5];
     DecayView decay; ToneView toneRev, toneDel, toneFx, toneMod; ModView modv; EchoView echo; RouteView route; ShapeView shape; LevelMeter meter;
     Combo rType, rGate, rMode, lay, dMode, dSrc, dRatio, dType, mType;
     Knob rk[28], dk[21], ik[5], wk[6], dukn[3], mk[15], mMix, mLevel, limIn, limOut;
     juce::TextButton shimTog { "SHIMMER ON" }, onBtn[5], revOn { "ON" }, delOn { "ON" }, holdTog { "HOLD" }, limTog { "LIMITER" }, modOn { "ON" }, chip[8];
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> aOn[5], aRev, aDel, aShim, aHold, aLim, aChip[8];
+    // Home tab: the basics and one on/off light per effect
+    Knob hk[6]; Combo hSync; LedButton hLed[7]; juce::Rectangle<int> hName[7]; juce::Colour hCol[7];
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> aHome[7];
     void syncEdit();                 // Modulation tab: aim the knobs at the effect chosen in "Edit effect"
     int shownEdit = -1;
     int slow = 0;

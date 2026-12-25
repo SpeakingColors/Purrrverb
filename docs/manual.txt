@@ -9,6 +9,7 @@ It is free and open source, made by Studio 87. It collects nothing and works ful
 - Put Purrrverb on a pad, a vocal or a synth. Pick a main preset at the top right.
 - Reverb tab: choose a type, then drag the yellow dot in the decay view (sideways for Decay, up and down for Size).
 - Delay tab: set Time and Feedback; Shift sets how far each repeat climbs or falls in pitch.
+- Home tab (opens first): Decay, Mix, HP, LP, Delay time with Delay sync (ms or a note value that follows your DAW tempo), and one coloured name plus a hardware style button with a light for every effect: Input FX, Reverb, Shimmer, Delay, Modulation, Wet FX and Limiter. Its preset list holds the main presets.
 - FX and Routing tab: drag the boxes to run reverb and delay in series or side by side.
 - Hover any control for one second to read what it does.
 
@@ -37,6 +38,8 @@ Eight effects (chorus, flanger, phaser, tremolo, pan, rotary, vibrato, detune) c
 Input FX (high-pass, low-pass and antialiased saturation) sit before the effects. Wet FX act on the effect signal only: saturation, a three band squash (quiet up, loud down), stereo width, a duck and a boost. The duck can follow the source, run free in Hz, or lock to the host tempo with eight shapes. Its source can be the plugin input or the sidechain input (turn it on in your DAW). The routing view shows Input FX, Reverb, Delay and Wet FX. Drag a box to another column to put it in series, or onto a column to put it in parallel. The power corner switches a box on or off.
 
 # Presets
+
+The version number is shown in the footer of the plugin and in About and Support.
 
 Each tab has its own preset list (factory and your own) for just that part, and the Main preset list at the top right sets the whole plugin: reverb, delay, FX and routing, including which units are on. Save writes your preset on this computer. The graph (routing) is saved with the preset and with your project, but it is not an automatable parameter.
 

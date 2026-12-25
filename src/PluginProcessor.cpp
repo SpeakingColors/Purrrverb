@@ -18,6 +18,7 @@ const juce::StringArray& ShimmerstuffProcessor::layoutNames()
         "Wet FX first, then FX, Modulation, Reverb, Delay", "Everything in parallel", "Custom (your own)" };
     return n;
 }
+const juce::StringArray& ShimmerstuffProcessor::delaySyncNames() { static const juce::StringArray n { "Free (ms)", "1/16", "1/8", "1/8 dotted", "1/4", "1/4 dotted", "1/2", "1 bar" }; return n; }
 const juce::StringArray& ShimmerstuffProcessor::ratioNames() { static const juce::StringArray n { "1/16", "1/8", "1/4", "1/2", "1 bar", "2 bars", "4 bars" }; return n; }
 
 namespace
@@ -81,6 +82,7 @@ APVTS::ParameterLayout ShimmerstuffProcessor::layout()
     p.push_back(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{ "shim_on", 1 }, "Shimmer on", true));
     p.push_back(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{ "dtype", 1 }, "Delay type", juce::StringArray { "Studio", "Tape", "Pong", "Modulated", "Reverse" }, 0));
     p.push_back(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{ "m_type", 1 }, "Modulation: effect being edited", juce::StringArray(kModNames, 8), 0));
+    p.push_back(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{ "dsync", 1 }, "Delay sync", delaySyncNames(), 0));
     p.push_back(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{ "gsync", 1 }, "Gate sync", juce::StringArray { "Free (ms)", "1/32 note", "1/16 note", "1/8 note", "1/4 note" }, 0));
     p.push_back(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{ "lexmode", 1 }, "Lexicat mode", juce::StringArray { "Hall", "Random Hall", "Plate", "Chamber", "Room" }, 0));
     for (const auto& f : kFloats)
@@ -188,14 +190,16 @@ void ShimmerstuffProcessor::applyKeys(const std::vector<const char*>& keys, cons
 }
 static const std::vector<ssp::Pre>& tabList(int tab) { return tab == 0 ? ssp::reverbPresets() : tab == 1 ? ssp::delayPresets() : tab == 2 ? ssp::modPresets() : ssp::fxPresets(); }
 static const std::vector<const char*>& tabKeys(int tab) { return tab == 0 ? ssp::reverbKeys() : tab == 1 ? ssp::delayKeys() : tab == 2 ? ssp::modKeys() : ssp::fxKeys(); }
-int ShimmerstuffProcessor::numTabPresets(int tab) const { return (int) tabList(juce::jlimit(0, 3, tab)).size(); }
+int ShimmerstuffProcessor::numTabPresets(int tab) const { return tab == 4 ? numMainPresets() : (int) tabList(juce::jlimit(0, 3, tab)).size(); }
 juce::String ShimmerstuffProcessor::tabPresetName(int tab, int i) const
 {
+    if (tab == 4) return mainPresetName(i);      // the Home tab lists the main presets
     const auto& l = tabList(juce::jlimit(0, 3, tab));
     return juce::isPositiveAndBelow(i, (int) l.size()) ? l[(size_t) i].name : "";
 }
 void ShimmerstuffProcessor::applyTabPreset(int tab, int i)
 {
+    if (tab == 4) { applyMainPreset(i); return; }
     if (tab < 0 || tab > 3) return;
     const auto& l = tabList(tab);
     if (!juce::isPositiveAndBelow(i, (int) l.size())) return;
@@ -225,6 +229,7 @@ void ShimmerstuffProcessor::setCurrentProgram(int i) { applyMainPreset(i); }
 juce::XmlElement* ShimmerstuffProcessor::makePresetXml(int tab) const
 {
     // a small validated format: PARAM elements with id and value, plus the custom graph
+    if (tab == 4) tab = -1;      // Home saves the whole plugin
     auto* xml = new juce::XmlElement("STATE");
     const std::vector<const char*>& keys = tab < 0 ? ssp::fxKeys() : tabKeys(tab);
     if (tab < 0)
@@ -312,7 +317,9 @@ void ShimmerstuffProcessor::processBlock(juce::AudioBuffer<float>& buf, juce::Mi
     const float targets[16] = { get("mix"), get("dmix"), get("dfb"), get("i_mix"), get("w_smix"), get("w_qmix"), get("w_duck"), get("w_width"), get("w_boost"), lin(get("rlevel")), lin(get("dlevel")), lin(get("m_level")), get("m_mix"), 0.f, 0.f, 0.f };
     if (!smInit) { for (int i = 0; i < 13; ++i) sm[i] = targets[i]; smDt = get("dtime"); smInit = true; }
     const float k = 1.f - std::exp(-1.f / (0.015f * (float) fs)), kT = 1.f - std::exp(-1.f / (0.08f * (float) fs));
-    const float dtime = get("dtime");
+    static const float kDBeats[8] = { 0.f, .25f, .5f, .75f, 1.f, 1.5f, 2.f, 4.f };   // delay sync: note length in beats
+    const int dsy = juce::jlimit(0, 7, (int) get("dsync"));
+    const float dtime = dsy > 0 ? juce::jlimit(20.f, 2000.f, kDBeats[dsy] * 60000.f / (float) juce::jmax(30.0, bpm)) : get("dtime");
     const int rt = juce::jlimit(0, kLayouts, (int) get("route"));
     const fx::Graph g = decodeGraph(rt < kLayouts ? layoutCode[rt] : graphCode.load());
     float pkIn = 0, pkOut = 0, minDg = 1; double sq = 0; int tp = tapPos.load(std::memory_order_relaxed);

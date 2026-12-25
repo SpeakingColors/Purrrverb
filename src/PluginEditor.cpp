@@ -113,7 +113,7 @@ void TabButton::paintButton(juce::Graphics& g, bool hi, bool)
     const auto r = getLocalBounds().toFloat().reduced(0.5f); const bool on = getToggleState();
     g.setColour(on ? col::sel : hi ? col::panel2 : col::panel); g.fillRoundedRectangle(r, 3.f);
     g.setColour(on ? col::lilac : col::line); g.drawRoundedRectangle(r, 3.f, on ? 1.5f : 1.f);
-    g.setColour(on ? juce::Colour(0xffE1CBF4) : col::ink); g.setFont(font(20.f, true, 0.16f));
+    g.setColour(on ? juce::Colour(0xffE1CBF4) : col::ink); g.setFont(font(17.f, true, 0.12f));
     g.drawText(title, getLocalBounds().withTrimmedTop(7).withHeight(26), juce::Justification::centred);
     g.setColour(on ? juce::Colour(0xffE1CBF4) : col::dim); g.setFont(font(10.5f, false, 0.14f));
     g.drawText(subtitle, getLocalBounds().withTrimmedTop(33).withHeight(16), juce::Justification::centred);
@@ -798,7 +798,7 @@ void LevelMeter::paint(juce::Graphics& g)
     }
     const bool delTab = tab == 1, modTab = tab == 2;
     struct R { juce::String a, av, b, bv; };
-    const R rows[3] = { { "In peak", dbText(inMax), "Out peak", dbText(outMax) }, { "RMS", dbText(proc.rms.load()), tab == 0 ? "RT60" : "Echo", tab == 0 ? juce::String(rt60, 1) + " s" : juce::String(juce::roundToInt(proc.get("dtime"))) + " ms" },
+    const R rows[3] = { { "In peak", dbText(inMax), "Out peak", dbText(outMax) }, { "RMS", dbText(proc.rms.load()), (tab == 0 || tab == 4) ? "RT60" : "Echo", (tab == 0 || tab == 4) ? juce::String(rt60, 1) + " s" : juce::String(juce::roundToInt(proc.get("dtime"))) + " ms" },
                         { "Mix", juce::String(juce::roundToInt((delTab ? proc.get("dmix") : modTab ? proc.get("m_mix") : proc.get("mix")) * 100.f)) + " %", "Clip", clip ? "yes" : "no" } };
     g.setFont(mono(11.f));
     for (int i = 0; i < 3; ++i)
@@ -812,12 +812,17 @@ void LevelMeter::paint(juce::Graphics& g)
 // ---------------------------------------------------------------- Body
 namespace
 {
-const char* kTabTitle[4] = { "REVERB", "DELAY", "MODULATION", "FX & ROUTING" };
-const char* kTabSub[4] = { "VST3 and Standalone", "VST3 and Standalone", "chorus, phaser, rotary...", "input and wet processing" };
-const char* kHeadTitle[4] = { "PURRRVERB", "PURRRVERB DELAY", "MODULATION", "FX AND ROUTING" };
-const char* kSubName[4][2] = { { "DECAY", "TONE" }, { "ECHOES", "TONE" }, { "MOVEMENT", "TONE" }, { "ROUTING", "TONE" } };
-const char* kDirName[4] = { "reverb", "delay", "modulation", "fx" };
-const std::vector<const char*>& keysOf(int t) { return t == 0 ? ssp::reverbKeys() : t == 1 ? ssp::delayKeys() : t == 2 ? ssp::modKeys() : ssp::fxKeys(); }
+const char* kTabTitle[5] = { "REVERB", "DELAY", "MODULATION", "FX & ROUTING", "HOME" };
+const char* kTabSub[5] = { "VST3 and Standalone", "VST3 and Standalone", "chorus, phaser, rotary...", "input and wet processing", "the basics, all effects" };
+const char* kHeadTitle[5] = { "PURRRVERB", "PURRRVERB DELAY", "MODULATION", "FX AND ROUTING", "PURRRVERB" };
+const char* kSubName[5][2] = { { "DECAY", "TONE" }, { "ECHOES", "TONE" }, { "MOVEMENT", "TONE" }, { "ROUTING", "TONE" }, { "DECAY", "TONE" } };
+const char* kDirName[5] = { "reverb", "delay", "modulation", "fx", "home" };
+const std::vector<const char*>& allKeys()
+{
+    static const std::vector<const char*> k = [] { std::vector<const char*> v; for (auto* l : { &ssp::reverbKeys(), &ssp::delayKeys(), &ssp::modKeys(), &ssp::fxKeys() }) v.insert(v.end(), l->begin(), l->end()); return v; }();
+    return k;
+}
+const std::vector<const char*>& keysOf(int t) { if (t == 4) return allKeys(); return t == 0 ? ssp::reverbKeys() : t == 1 ? ssp::delayKeys() : t == 2 ? ssp::modKeys() : ssp::fxKeys(); }
 const char* tabOnId(int t) { return t == 0 ? "rev_on" : t == 1 ? "del_on" : t == 2 ? "mod_on" : nullptr; }
 // which of the 15 per-effect modulation knobs each effect uses (bit = effect index)
 const int kModUse[15] = { 0x7F, 0x5F, 0x81, 0x04, 0x07, 0x83, 0x01, 0x5F, 0x4F, 0xA0, 0x20, 0x20, 0x20, 0x20, 0x80 };
@@ -827,7 +832,7 @@ Body::Body(ShimmerstuffProcessor& p)
     : proc(p), decay(p), toneRev(p, 0), toneDel(p, 1), toneFx(p, 2), toneMod(p, 3), modv(p), echo(p), route(p, [this](int t) { setTab(t); }), shape(p), meter(p)
 {
     setLookAndFeel(&laf); setSize(IW, IH);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 5; ++i)
     {
         tabBtn[i].title = kTabTitle[i]; tabBtn[i].subtitle = kTabSub[i]; tabBtn[i].onClick = [this, i] { setTab(i); }; addAndMakeVisible(tabBtn[i]);
         tabBtn[i].setTooltip(i == 0 ? "Reverb: nine types (plate, hall, velvet, room, chamber, arena, spring, gated, reverse), shimmer and Lexicat. A view for fine tuning: the routing stays as you set it." : i == 1 ? "Delay: studio, tape, ping pong, modulated or reverse echoes that climb (or fall) in pitch with every repeat. A view for fine tuning: the routing stays as you set it." : i == 2 ? "Modulation: chorus, flanger, phaser, tremolo, pan, rotary, vibrato and detune. Use any of them together. A view for fine tuning: the routing stays as you set it." : "Route the reverb, delay and modulation (one, the other, in series or in parallel) and add saturation, squash, duck and width.");
@@ -923,6 +928,26 @@ Body::Body(ShimmerstuffProcessor& p)
     limIn.init(*this, a, "lim_in", "In", Knob::Db, col::yellow, "Gain into the limiter, in dB. Push it up to make the output louder and denser; the limiter keeps the peaks under the Out ceiling. Only active when the Limiter is on.");
     limOut.init(*this, a, "lim_out", "Out", Knob::Db, col::yellow, "The ceiling: the output never goes above this level. -1 dB leaves a little room for the converters. Only active when the Limiter is on.");
 
+    // Home tab: the basics (same parameters as the other tabs) and one light per effect
+    {
+        hk[0].init(*this, a, "decay", "Decay", Knob::Dec, col::lilac, "Length of the reverb tail. Same control as on the Reverb tab."); hk[0].typeFn = [this] { return (int) proc.get("type"); };
+        hk[1].init(*this, a, "mix", "Mix", Knob::Pct, col::pink, "Reverb dry/wet. 0 is the dry signal only, 100 % is the reverb only.");
+        hk[2].init(*this, a, "hp", "HP", Knob::Hz, col::blue, "Removes lows from the reverb tail. Same as Wet HP on the Reverb tab.");
+        hk[3].init(*this, a, "lp", "LP", Knob::Hz, col::blue, "Removes highs from the reverb tail. Same as Wet LP on the Reverb tab.");
+        hSync.init(*this, a, "dsync", "Delay sync", ShimmerstuffProcessor::delaySyncNames(), "Free: set the delay time in ms. A note value locks the delay to the tempo of your DAW (120 BPM when the host gives none).");
+        hk[4].init(*this, a, "dtime", "Delay time", Knob::Ms, col::mint, "Time between delay repeats, in ms. Greyed out while a note value is chosen in Delay sync.");
+        hk[5].init(*this, a, "dmix", "Delay mix", Knob::Pct, col::mint, "Delay dry/wet.");
+        struct E { const char* id; const char* tip; juce::Colour c; };
+        const E es[7] = { { "ifx_on", "Input FX: the input filter and saturation before the reverb and delay.", col::yellow }, { "rev_on", "Reverb on or off.", col::lilac }, { "shim_on", "Shimmer: the pitch shifted copy fed into the reverb tail.", col::orange },
+                          { "del_on", "Delay on or off.", col::mint }, { "mod_on", "Modulation (chorus, flanger, phaser, rotary and more) on or off.", col::pink }, { "wfx_on", "Wet FX: saturation, squash, duck and width on the effect signal.", col::blue }, { "w_lim", "Master limiter at the very end.", col::cyan } };
+        for (int i = 0; i < 7; ++i)
+        {
+            hCol[i] = es[i].c; hLed[i].led = es[i].c; hLed[i].setTooltip(es[i].tip); addChildComponent(hLed[i]);
+            aHome[i] = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(a, es[i].id, hLed[i]);
+        }
+    }
+    tabBtn[4].setTooltip("Home: decay, mix, filters, delay time and sync, and one light per effect to switch it on or off at a glance.");
+
     // modulation tab: the knobs follow the effect chosen in "Edit effect"
     mType.init(*this, a, "m_type", "Edit effect", juce::StringArray { "Chorus", "Flanger", "Phaser", "Tremolo", "Pan", "Rotary", "Vibrato", "Detune" }, "Which effect the knobs on this tab edit. Every effect keeps its own settings; switch them on in Active effects to use them together.");
     {
@@ -995,7 +1020,7 @@ Body::Body(ShimmerstuffProcessor& p)
         const char* id = tabOnId(tab); if (id == nullptr) return; gesture(proc, id, true); setNorm(proc, id, 1.f); gesture(proc, id, false);
     };
     refreshMainPresets();
-    setTab(0);
+    setTab(4);
 }
 
 juce::File Body::presetRoot() const { const auto base = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory).getChildFile("Studio 87"); { const auto old = base.getChildFile("shimmerstuff"), now = base.getChildFile("Purrrverb"); if (old.isDirectory() && !now.exists()) old.copyDirectoryTo(now); } return base.getChildFile("Purrrverb").getChildFile("presets"); }
@@ -1014,6 +1039,7 @@ std::vector<float> Body::snapshot(int t) const
 }
 int Body::matchFactory(int t) const
 {
+    if (t == 4) return -1;      // Home lists the main presets; it shows Custom unless one was just picked
     const int n = proc.numTabPresets(t); const auto& list = t == 0 ? ssp::reverbPresets() : t == 1 ? ssp::delayPresets() : t == 2 ? ssp::modPresets() : ssp::fxPresets();
     for (int i = 0; i < n; ++i)
     {
@@ -1084,7 +1110,7 @@ void Body::mainPresetChosen()
     const int id = mainCombo.getSelectedId();
     if (id >= 1000) { const size_t i = (size_t) (id - 1000); if (i < userMain.size()) if (auto xml = juce::XmlDocument::parse(userMain[i])) if (xml->hasTagName("STATE")) proc.applyUserPresetXml(*xml); }
     else if (id >= 1) proc.setCurrentProgram(id - 1);
-    for (int t = 0; t < 4; ++t) selLabel[t] = {};
+    for (int t = 0; t < 5; ++t) selLabel[t] = {};
     repaint();
 }
 static void askName(juce::Component* owner, const juce::String& title, const juce::String& msg, std::function<void(juce::String)> done)
@@ -1134,7 +1160,7 @@ void Body::showSettings()
 }
 void Body::showAbout()
 {
-    auto* w = new juce::AlertWindow("About & Support", "Purrrverb is a free and open source plugin by Studio 87 (AGPL-3.0-or-later). It collects nothing and never connects to the internet.\n\nPurrrverb (nine reverb types, shimmer, Lexicat), Purrrverb Delay (repeats that climb or fall in pitch), Modulation, and FX and Routing in one plugin.\n\nIf it helps your music, a coffee on Ko-fi keeps new plugins coming.", juce::MessageBoxIconType::NoIcon, this);
+    auto* w = new juce::AlertWindow("About & Support", juce::String("Purrrverb v") + JucePlugin_VersionString + " is a free and open source plugin by Studio 87 (AGPL-3.0-or-later). It collects nothing and never connects to the internet.\n\nPurrrverb (nine reverb types, shimmer, Lexicat), Purrrverb Delay (repeats that climb or fall in pitch), Modulation, and FX and Routing in one plugin.\n\nIf it helps your music, a coffee on Ko-fi keeps new plugins coming.", juce::MessageBoxIconType::NoIcon, this);
     w->addButton("Support Studio 87 on Ko-fi", 1); w->addButton(studio87link::buttonText(), 3); w->addButton(studio87link::githubButtonText(), 4); w->addButton("GitHub", 2);
     if (auto* ub = w->getButton(studio87link::buttonText())) ub->setTooltip(studio87link::tipText());
     if (auto* gb = w->getButton(studio87link::githubButtonText())) gb->setTooltip(studio87link::githubTipText());
@@ -1166,11 +1192,11 @@ void Body::showGuide()
 void Body::setTab(int t)
 {
     tab = t;
-    for (int i = 0; i < 4; ++i) tabBtn[i].setToggleState(i == t, juce::dontSendNotification);
-    const juce::Colour acc[4] = { col::lilac, col::mint, col::pink, col::yellow };
-    for (int i = 0; i < 4; ++i) for (int j = 0; j < 2; ++j)
+    for (int i = 0; i < 5; ++i) tabBtn[i].setToggleState(i == t, juce::dontSendNotification);
+    const juce::Colour acc[5] = { col::lilac, col::mint, col::pink, col::yellow, col::lilac };
+    for (int i = 0; i < 5; ++i) for (int j = 0; j < 2; ++j)
     {
-        subBtn[i][j].setVisible(i == t); subBtn[i][j].setToggleState(sub[i] == j, juce::dontSendNotification);
+        subBtn[i][j].setVisible(i == t && i < 4); subBtn[i][j].setToggleState(sub[i] == j, juce::dontSendNotification);
         subBtn[i][j].setColour(juce::TextButton::textColourOnId, acc[i]);
     }
     meter.tab = t;
@@ -1190,9 +1216,9 @@ void Body::layoutTab()
     const int L = 14, LW = 1072, bottom = 872, dispTop = 198;
     pPrev.setBounds(430, 18, 30, 34); tabCombo.setBounds(466, 18, 340, 34); pNext.setBounds(812, 18, 30, 34); pSave.setBounds(848, 18, 66, 34); pMore.setBounds(920, 18, 34, 34);
     bGuide.setBounds(978, 18, 66, 34); bSet.setBounds(1050, 18, 90, 34); bAbout.setBounds(1146, 18, 140, 34);
-    for (int i = 0; i < 4; ++i) tabBtn[i].setBounds(L + i * 209, 92, 205, 56);
+    for (int i = 0; i < 5; ++i) tabBtn[i].setBounds(L + (i == 4 ? 0 : i + 1) * 168, 92, 164, 56);      // Home first
     mainCombo.setBounds(944, 100, 226, 36); mainSave.setBounds(1178, 96, 108, 44);
-    for (int j = 0; j < 2; ++j) subBtn[tab][j].setBounds(L + j * 78, 162, j == 0 ? 74 : 62, 30);
+    if (tab < 4) for (int j = 0; j < 2; ++j) subBtn[tab][j].setBounds(L + j * 78, 162, j == 0 ? 74 : 62, 30);
     turnOn.setBounds(480, 172, 100, 22);
     meter.setBounds(1096, 162, 190, bottom - 162 - 160); peakReset.setBounds(1096 + 8, bottom - 40, 174, 32);
     limTog.setBounds(1096 + 8, bottom - 156, 174, 28); limTog.setVisible(true); limIn.setBounds(1096 + 4, bottom - 124, 90, 80); limOut.setBounds(1096 + 96, bottom - 124, 90, 80); limIn.setVisible(true); limOut.setVisible(true);
@@ -1203,6 +1229,8 @@ void Body::layoutTab()
     for (auto& k : wk) k.setVisible(false);
     for (auto& k : dukn) k.setVisible(false);
     for (auto& k : mk) k.setVisible(false);
+    for (auto& k : hk) k.setVisible(false);
+    hSync.setVisible(false); for (auto& b : hLed) b.setVisible(false);
     mMix.setVisible(false); mLevel.setVisible(false);
     for (auto* c : { &rType, &rGate, &rMode, &lay, &dMode, &dSrc, &dRatio, &dType, &mType }) c->setVisible(false);
     shimTog.setVisible(false); holdTog.setVisible(false); modOn.setVisible(false);
@@ -1212,7 +1240,19 @@ void Body::layoutTab()
     panels.clear();
     auto place = [](juce::Component& c, int x, int y, int w, int h) { c.setBounds(x, y, w, h); c.setVisible(true); };
     auto knobRow = [&](Knob* ks, int n, int x, int y, int cw) { for (int i = 0; i < n; ++i) place(ks[i], x + i * cw, y, cw, 76); };
-    if (tab == 0)
+    if (tab == 4)
+    {
+        const int pEh = 116, pE = bottom - pEh, pBh = 122, pB = pE - 8 - pBh;
+        decay.setVisible(true); decay.setBounds(L, dispTop, LW, pB - 8 - dispTop);
+        panels.push_back({ { L, pB, LW, pBh }, 1, "BASICS", "the controls you reach for first" });
+        panels.push_back({ { L, pE, LW, pEh }, 2, "EFFECTS", "click the light to switch an effect on or off" });
+        for (int i = 0; i < 4; ++i) place(hk[i], L + 16 + i * 108, pB + 36, 104, 80);
+        place(hSync, L + 16 + 4 * 108 + 20, pB + 54, 150, 52);
+        place(hk[4], L + 16 + 4 * 108 + 190, pB + 36, 104, 80); place(hk[5], L + 16 + 5 * 108 + 190, pB + 36, 104, 80);
+        const int gap = 6, iw = (LW - 24 - 6 * gap) / 7;
+        for (int i = 0; i < 7; ++i) { const int x = L + 12 + i * (iw + gap), y = pE + 36; hName[i] = { x, y, iw, 28 }; place(hLed[i], x, y + 32, iw, 40); }
+    }
+    else if (tab == 0)
     {
         const int rowH = 112, p3 = bottom - rowH, p2 = p3 - 8 - rowH, p1 = p2 - 8 - rowH;
         if (sub[0] == 0) decay.setVisible(true); else toneRev.setVisible(true);
@@ -1309,6 +1349,7 @@ void Body::tickFrame()
         updateTabComboText();
         if (tab == 2) syncEdit();
         if (tab == 3) { const int m = (int) proc.get("w_dmode"); dukn[1].setVisible(m == 0); dukn[2].setVisible(m == 1); dRatio.setVisible(m == 2); shape.setVisible(m != 0); }
+        if (tab == 4) { const bool sy = (int) proc.get("dsync") > 0; hk[4].setAlpha(sy ? 0.35f : 1.f); }
         if (tab == 0)
         {
             const bool sh = decay.shimmerOn(); for (int i = 5; i < 9; ++i) rk[i].setAlpha(sh ? 1.f : 0.4f);
@@ -1343,6 +1384,16 @@ void Body::paint(juce::Graphics& g)
         const auto tf = font(13.5f, true, 0.16f); g.setColour(col::ink); g.setFont(tf); g.drawText(p.title, p.r.getX() + 38, p.r.getY() + 8, 300, 20, juce::Justification::left);
         g.setColour(col::dim); g.setFont(font(12.5f)); g.drawText(p.sub, p.r.getX() + 38 + (int) strW(tf, p.title) + 12, p.r.getY() + 8, p.r.getWidth() - 60 - (int) strW(tf, p.title), 20, juce::Justification::left);
     }
+    if (tab == 4)
+    {
+        static const char* hn[7] = { "INPUT FX", "REVERB", "SHIMMER", "DELAY", "MODULATION", "WET FX", "LIMITER" }; static const char* hid[7] = { "ifx_on", "rev_on", "shim_on", "del_on", "mod_on", "wfx_on", "w_lim" };
+        for (int i = 0; i < 7; ++i)
+        {
+            const bool on = proc.get(hid[i]) > .5f; const auto r = hName[i].toFloat();
+            g.setColour(on ? hCol[i] : hCol[i].withMultipliedSaturation(.3f).withMultipliedBrightness(.45f)); g.fillRoundedRectangle(r, 5.f);
+            g.setColour(juce::Colour(0xff101114).withAlpha(on ? 1.f : .7f)); g.setFont(font(12.f, true, 0.08f)); g.drawText(hn[i], hName[i], juce::Justification::centred);
+        }
+    }
     {
         const auto gr = wm::fx::parseGraph(proc.getGraph().toStdString()); juce::String sig = "Signal: ";
         static const char* nm[5] = { "Input FX", "Reverb", "Delay", "Wet FX", "Modulation" }; static const char* on[5] = { "ifx_on", "rev_on", "del_on", "wfx_on", "mod_on" };
@@ -1357,7 +1408,7 @@ void Body::paint(juce::Graphics& g)
     }
     g.setColour(col::line); g.drawHorizontalLine(884, 14.f, (float) IW - 14.f);
     g.setColour(col::ink); g.setFont(font(12.f, true, 0.16f)); g.drawText("STUDIO 87", 14, 892, 80, 18, juce::Justification::left);
-    g.setColour(col::dim); g.setFont(font(12.f, false, 0.16f)); g.drawText("PURRRVERB", 98, 892, 300, 18, juce::Justification::left);
+    g.setColour(col::dim); g.setFont(font(12.f, false, 0.16f)); g.drawText(juce::String("PURRRVERB  v") + JucePlugin_VersionString, 98, 892, 300, 18, juce::Justification::left);
     g.drawText("WINDOW " + juce::String(winPct) + " %", IW - 214, 892, 200, 18, juce::Justification::right);
 }
 

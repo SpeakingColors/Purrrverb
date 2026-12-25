@@ -177,6 +177,14 @@ aside.meters { padding:8px; gap:6px; }
 .rig .kw .kl { grid-area:l; text-align:left; } .rig .kw .kv { grid-area:v; }
 .vtrow { display:flex; gap:10px; align-items:center; }
 .hint3 { color:var(--ink-dim); font-size:12.5px; letter-spacing:.04em; margin-left:auto; align-self:center; max-width:340px; }
+.hfx { display:flex; gap:6px; width:100%; align-items:stretch; }
+.hfx .hi { flex:1 1 0; display:flex; flex-direction:column; gap:4px; min-width:0; }
+.hfx .hn { display:grid; place-items:center; padding:6px 4px; border-radius:5px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#101114; min-width:0; white-space:nowrap; }
+.hfx .hl { height:40px; border:1px solid #000c; border-radius:8px; background:linear-gradient(#2b2d35,#17181c); box-shadow:inset 0 1px 0 #ffffff1a; display:grid; place-items:center; cursor:pointer; padding:0; }
+.hfx .hl:active { transform:translateY(1px); }
+.hfx .hl i { width:16px; height:16px; border-radius:50%; background:#0d0e11; box-shadow:inset 0 0 0 1px #000a; }
+.hfx .hl[aria-pressed="true"] i { background:radial-gradient(circle at 40% 30%,#fff9,var(--lc) 55%); box-shadow:0 0 12px var(--lc), inset 0 0 0 1px #0008; }
+.hfx .hi.off .hn { filter:saturate(.25) brightness(.55); }
 .pwr { min-width:66px; align-self:flex-end; }
 </style>
 <div id="desk"><div id="frame"><div id="win">
@@ -203,6 +211,7 @@ aside.meters { padding:8px; gap:6px; }
       </div>
     </header>
     <nav class="modes" aria-label="Plugin">
+      <button data-mode="home" data-tl="Home" data-tip="Start here: decay, mix, filters, delay time and a row of switches to turn every effect on or off at a glance.">Home<small>the basics, all effects</small></button>
       <button data-mode="reverb" data-tl="Purrrverb" data-tip="The reverb plugin: plate, hall, shimmer plate, shimmer hall and velvet.">Purrrverb<small>VST3 and Standalone</small></button>
       <button data-mode="delay" data-tl="Purrrverb Delay" data-tip="The delay plugin: echoes that climb (or fall) in pitch with every repeat.">Purrrverb Delay<small>VST3 and Standalone</small></button>
       <button data-mode="mod" data-tl="Modulation" data-tip="Chorus, flanger, phaser, tremolo, pan, rotary speaker, vibrato and detune. It sits in the routing like the reverb and the delay.">Modulation<small>VST3 and Standalone</small></button>
@@ -223,7 +232,7 @@ aside.meters { padding:8px; gap:6px; }
           <canvas id="cvD"></canvas>
           <div class="hint" id="hint"><div>Press <b>Play</b> (or Space) to feed the plugin a test signal.</div></div>
         </div>
-        <div class="ctl" id="ctlBox"><div class="fx" id="fxR" style="--cols:2"></div><div class="fx" id="fxD" style="--cols:3"></div><div class="fx" id="fxM" style="--cols:3"></div><div class="fx" id="fxF" style="--cols:3"></div></div>
+        <div class="ctl" id="ctlBox"><div class="fx" id="fxH" style="--cols:1"></div><div class="fx" id="fxR" style="--cols:2"></div><div class="fx" id="fxD" style="--cols:3"></div><div class="fx" id="fxM" style="--cols:3"></div><div class="fx" id="fxF" style="--cols:3"></div></div>
       </div>
       <aside class="meters" aria-label="Meters">
         <h3><span>Level</span><span>Clip<i class="led" id="clipLed"></i></span></h3>
@@ -233,7 +242,7 @@ aside.meters { padding:8px; gap:6px; }
         <button id="bPkReset" data-tip="Clears the held peaks and the clip light. Shortcut: R.">Peak reset</button>
       </aside>
     </section>
-    <footer class="foot"><span><b>Studio 87</b> &middot; Purrrverb v0.1 design mockup</span><span id="sizeT" data-tip="Window size. Drag any edge or corner of the plugin to resize it; the shape stays the same. Double-click here for 100 %.">Window 100 %</span></footer>
+    <footer class="foot"><span><b>Studio 87</b> &middot; Purrrverb v0.4.0 design mockup</span><span id="sizeT" data-tip="Window size. Drag any edge or corner of the plugin to resize it; the shape stays the same. Double-click here for 100 %.">Window 100 %</span></footer>
   </div>
   <div class="cheek r"></div>
 </div>
@@ -981,7 +990,7 @@ var fmtDb = function (v) { return (v > 0 ? "+" : "") + v.toFixed(1) + " dB"; };
 var COL = { rev: "#CD92FE", del: "#02EBBA", acc: "#FFD100", pink: "#FF1383", blue: "#6CC9F5" };
 
 /* ---------- parameters (names mirror the plugins) ---------- */
-def("mode", "reverb"); def("src", "mix"); def("trim", 0); def("byp", false); def("view", "tail");
+def("mode", "home"); def("src", "mix"); def("trim", 0); def("byp", false); def("view", "tail");
 def("type", 3); def("decay", 0.6); def("damp", 6000); def("predelay", 20); def("size", 1); def("mod", 0.5); def("color", 0);
 def("shift", 12); def("shimmer", 0.5); def("shift2", 7); def("shimmer2", 0); def("hp", 20); def("lp", 20000); def("rband", 0); def("mix", 0.35);
 def("graph", "ifx>rev|del|mod>wfx");
@@ -994,7 +1003,7 @@ for (var mt0 = 0; mt0 < 8; mt0++) { MKEYS.forEach(function (k) { def("m" + mt0 +
 def("lexmix", 0); def("lexmode", 0); def("shim_on", true); def("bass", 1.3); def("xover", 500); def("shape", 0.5); def("spread", 0.4); def("diff", 0.7); def("spin", 0.5); def("wander", 0.5); def("early", 0.5); def("dxfb", 0); def("dwide", 0); def("dtap2", 0); def("dratio2", 0.5); def("dvoices", 1); def("dslope", 0); def("dwander", 0); def("dspin", 0.5); def("ddiff", 0);
 def("dtime", 450); def("dfb", 0.55); def("dshift", 12); def("dshim", 1); def("ddamp", 5000); def("dmix", 0.4);
 var RK = ["rev_on", "type", "decay", "damp", "predelay", "size", "mod", "color", "shift", "shimmer", "shift2", "shimmer2", "hp", "lp", "rband", "mix", "bass", "xover", "shape", "spread", "diff", "spin", "wander", "early", "lexmix", "lexmode", "shim_on", "rspec", "rlevel", "splevel", "shlevel", "lxlevel", "gsync"];
-var DK = ["del_on", "dtime", "dfb", "dshift", "dshim", "ddamp", "dmix", "dxfb", "dwide", "dtap2", "dratio2", "dvoices", "dslope", "dwander", "dspin", "ddiff", "dtype", "dhold", "dduck", "dthr", "dsmear", "dmod", "drate", "dlevel"];
+var DK = ["del_on", "dtime", "dsync", "dfb", "dshift", "dshim", "ddamp", "dmix", "dxfb", "dwide", "dtap2", "dratio2", "dvoices", "dslope", "dwander", "dspin", "ddiff", "dtype", "dhold", "dduck", "dthr", "dsmear", "dmod", "drate", "dlevel"];
 var MDK = ["mod_on", "m_mix", "m_level"]; for (var mt1 = 0; mt1 < 8; mt1++) { MDK.push("mo" + mt1); MKEYS.forEach(function (k) { MDK.push("m" + mt1 + "_" + k); }); } MDK.push("m_type");
 var FK = ["graph", "rev_on", "del_on", "mod_on", "ifx_on", "wfx_on", "i_hp", "i_lp", "i_band", "i_drive", "i_mix", "w_drive", "w_smix", "w_depth", "w_qmix", "w_duck", "w_drel", "w_dmode", "w_dsrc", "w_dshape", "w_drate", "w_dratio", "w_bpm", "w_width", "w_boost", "w_lim", "lim_in", "lim_out"];
 var MK = RK.concat(DK, MDK, FK);
@@ -1049,6 +1058,27 @@ function loadPage() { inLoad = true; var t = S.m_type | 0; MKEYS.forEach(functio
 
   function grp(host, n, title, sub, cls) { var d = document.createElement("div"); d.className = "g3" + (cls ? " " + cls : ""); d.innerHTML = '<div class="gh"><i>' + n + '</i>' + title + ' <small>' + sub + '</small></div>'; host.appendChild(d); return d; }
   var R = $("#fxR"), D = $("#fxD");
+  var H = $("#fxH");
+  var h1 = grp(H, 1, "Basics", "the controls you reach for first", "wide"), h2 = grp(H, 2, "Effects", "click the light to switch an effect on or off", "wide");
+  def("dsync", 0);
+  mkKnob(h1, { id: "decay", label: "Decay", min: 0, max: 1.55, step: 0.01, def: 0.6, color: COL.rev, fmt: fmtDec, tip: "Length of the reverb tail. Same control as on the Reverb tab." });
+  mkKnob(h1, { id: "mix", label: "Mix", min: 0, max: 1, step: 0.01, def: 0.35, color: COL.pink, fmt: fmtPct, tip: "Reverb dry/wet. 0 is the dry signal only, 100 % is the reverb only." });
+  mkKnob(h1, { id: "hp", label: "HP", min: 20, max: 20000, log: true, def: 20, color: COL.blue, fmt: fmtHz, tip: "Removes lows from the reverb tail. Same as Wet HP on the Reverb tab." });
+  mkKnob(h1, { id: "lp", label: "LP", min: 20, max: 20000, log: true, def: 20000, color: COL.blue, fmt: fmtHz, tip: "Removes highs from the reverb tail. Same as Wet LP on the Reverb tab." });
+  mkSel(h1, "dsync", "Delay sync", [[0, "Free (ms)"], [1, "1/16"], [2, "1/8"], [3, "1/8 dotted"], [4, "1/4"], [5, "1/4 dotted"], [6, "1/2"], [7, "1 bar"]], "Free: set the delay time in ms. A note value locks the delay to the tempo (the preview rig runs at 128 BPM; in a DAW it follows the host).");
+  mkKnob(h1, { id: "dtime", label: "Delay time", min: 20, max: 2000, log: true, def: 450, color: COL.del, fmt: fmtMs, tip: "Time between delay repeats, in ms. Greyed out while a note value is chosen." });
+  mkKnob(h1, { id: "dmix", label: "Delay mix", min: 0, max: 1, step: 0.01, def: 0.4, color: COL.del, fmt: fmtPct, tip: "Delay dry/wet." });
+  var hr = document.createElement("div"); hr.className = "hfx"; h2.appendChild(hr);
+  [["ifx_on", "Input FX", "#FFD100", "Input filter and saturation before the reverb and delay."], ["rev_on", "Reverb", "#CD92FE", "The reverb."], ["shim_on", "Shimmer", "#F5A66E", "The pitch shifted copy fed into the reverb tail."], ["del_on", "Delay", "#02EBBA", "The delay."], ["mod_on", "Modulation", "#FF1383", "Chorus, flanger, phaser, rotary and the other modulation effects."], ["wfx_on", "Wet FX", "#6CC9F5", "Saturation, squash, duck and width on the effect signal."], ["w_lim", "Limiter", "#01FCDC", "Master limiter at the very end."]].forEach(function (e) {
+    var it = document.createElement("div"); it.className = "hi"; it.style.setProperty("--lc", e[2]);
+    var n = document.createElement("div"); n.className = "hn"; n.textContent = e[1]; n.style.background = e[2];
+    var b = document.createElement("button"); b.className = "hl"; b.type = "button"; b.innerHTML = "<i></i>"; if (!(e[0] in S)) def(e[0], false);
+    it.appendChild(n); it.appendChild(b); hr.appendChild(it);
+    function paintH(v) { b.setAttribute("aria-pressed", String(!!v)); it.classList.toggle("off", !v); }
+    b.addEventListener("click", function () { setParam(e[0], !S[e[0]], true); }); addUI(e[0], paintH); paintH(S[e[0]]);
+    attachTip(it, e[1], e[3] + " Click the light to switch it on or off.");
+  });
+
   var g1 = grp(R, 1, "Space", "type and size of the room", "wide"), g2 = grp(R, 2, "Shimmer", "pitch shifted copy fed into the tail", "tight sh"), g3 = grp(R, 3, "Tone and mix", "what reaches the output", "tight"), g4 = grp(R, 4, "Lexicat", "our second reverb engine, runs side by side with the type above", "wide lex");
   mkTog(g1, "rev_on", "\u23FB On", "Switches the reverb on or off. Same switch as the power icon on the Reverb box in FX and Routing: the routing you chose stays active on every tab, this tab is only for fine tuning.", true, "pwr");
   mkSel(g1, "type", "Type", [[0, "Plate"], [1, "Hall"], [2, "Velvet"], [3, "Room"], [4, "Chamber"], [5, "Arena"], [6, "Spring"], [7, "Gated"], [8, "Reverse"]], "Plate: bright and dense, short to medium. Hall: bigger and smoother. Velvet: two halls blended, soft and dark to bright with Colour. Room: small and close. Chamber: dense, medium size. Arena: huge and wide. Spring: the boing of a spring tank. Gated: the tail is cut after a hold time (Special). Reverse: the tail swells backwards (Special sets the length). Shimmer has its own switch and works with every type. Lexicat (group 4) runs side by side with any type: turn its Blend up to mix it in.");
@@ -1297,7 +1327,7 @@ function schedMeasure() {
   if (drag) { if (drag.k !== "rv") return; if (MJ.run) { MJ.again = true; return; } startMeasure(true); return; }
   clearTimeout(MJ.timer); M.busy = true; MJ.timer = setTimeout(function () { startMeasure(false); }, 140);
 }
-function startMeasure(q) { var id = ++MJ.id; MJ.run = true; MJ.again = false; if (S.mode === "reverb") measureRev(id, q); else measureDel(id); }
+function startMeasure(q) { var id = ++MJ.id; MJ.run = true; MJ.again = false; if (S.mode === "reverb" || S.mode === "home") measureRev(id, q); else measureDel(id); }
 function burst(n) { return n < 144 ? (Math.random() * 2 - 1) * 0.5 : 0; }
 function measureRev(id, quick) {
   var R = quick ? 16000 : MR, u = new RUnit(); u.prepare(R); var set = revSettings(1), N = 24 * R, e = new Float32Array(N), pos = 0, key = S.type + "|" + (S.shim_on ? 1 : 0), chunk = quick ? 8000 : 24000;
@@ -1344,9 +1374,9 @@ function finishDel(e, ein, T, TOT, id) {
 }
 
 /* ---------- views ---------- */
-var cv = $("#cvD"), cvM = $("#cvM"), VW = { reverb: [["tail", "Decay"], ["spec", "Tone"]], del: [["tail", "Echoes"], ["spec", "Tone"]], fx: [["route", "Routing"], ["spec", "Tone"]], mod: [["tail", "Movement"], ["spec", "Tone"]] };
+var cv = $("#cvD"), cvM = $("#cvM"), VW = { home: [["tail", "Decay"], ["spec", "Tone"]], reverb: [["tail", "Decay"], ["spec", "Tone"]], del: [["tail", "Echoes"], ["spec", "Tone"]], fx: [["route", "Routing"], ["spec", "Tone"]], mod: [["tail", "Movement"], ["spec", "Tone"]] };
 function buildViews() {
-  var v = $("#vt"), list = VW[{ reverb: "reverb", fx: "fx", mod: "mod" }[S.mode] || "del"]; v.innerHTML = "";
+  var v = $("#vt"), list = VW[{ home: "home", reverb: "reverb", fx: "fx", mod: "mod" }[S.mode] || "del"]; v.innerHTML = "";
   list.forEach(function (x, i) {
     var b = document.createElement("button"); b.textContent = x[1]; b.setAttribute("data-view", x[0]); v.appendChild(b); b.addEventListener("click", function () { setParam("view", x[0], true); });
     attachTip(b, x[1], x[0] === "route" ? "Routing: drag the boxes to change the order (drop between two columns for in series, on a column for side by side). The power icon bypasses a box, the arrow icon jumps to its controls, and the numbers in a box change when you hold and drag them up or down. Shortcut: 1." : x[0] === "tail" ? (S.mode === "mod" ? "Movement: the shape of the left (pink) and right (blue) movement for the current type, speed, depth, waveform and phase. Shortcut: 1." : S.mode === "reverb" ? "Decay: how the tail fades, measured from the real DSP with an impulse. Yellow dot: drag sideways for Decay and up or down for Size. Cyan: pre-delay. Blue: damping. Orange: shimmer amount. Pink slider: mix. The purple curve follows while you drag. Shortcut: 1." : "Echoes: height and pitch of every repeat, measured from the real DSP. Drag the first bar sideways for Time and the second bar up or down for Feedback. Shortcut: 1.") : "Tone: live spectrum before (grey) and after (colour). Drag the lines to set the damping" + (S.mode === "reverb" ? " and the wet high-pass and low-pass" : "") + ". Shortcut: 2.");
@@ -1355,14 +1385,19 @@ function buildViews() {
 }
 function setView(v) { var fxm = S.mode === "fx"; if (v !== "spec") v = fxm ? "route" : "tail"; S.view = v; $$("#vt button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === v)); }); }
 function setModeUI() {
-  var rev = S.mode === "reverb"; $$(".modes button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mode") === S.mode)); });
-  var fxm = S.mode === "fx"; $("#brandName").textContent = rev ? "Purrrverb" : fxm ? "FX and Routing" : S.mode === "mod" ? "Modulation" : "Purrrverb Delay"; $("#fxR").hidden = !rev; $("#fxD").hidden = S.mode !== "delay"; $("#fxM").hidden = S.mode !== "mod"; $("#fxF").hidden = !fxm;
+  var rev = S.mode === "reverb" || S.mode === "home"; $$(".modes button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mode") === S.mode)); });
+  var fxm = S.mode === "fx"; $("#brandName").textContent = S.mode === "home" ? "Purrrverb" : rev ? "Purrrverb" : fxm ? "FX and Routing" : S.mode === "mod" ? "Modulation" : "Purrrverb Delay"; $("#fxH").hidden = S.mode !== "home"; $("#fxR").hidden = S.mode !== "reverb"; $("#fxD").hidden = S.mode !== "delay"; $("#fxM").hidden = S.mode !== "mod"; $("#fxF").hidden = !fxm;
   if (fxm ? S.view === "tail" : S.view === "route") S.view = fxm ? "route" : "tail"; routeNote();
   document.documentElement.style.setProperty("--cL", rev ? COL.rev : fxm ? COL.acc : S.mode === "mod" ? COL.pink : COL.del);
   buildViews();
 }
 $$(".modes button").forEach(function (b) { b.addEventListener("click", function () { setParam("mode", b.getAttribute("data-mode"), true); }); });
 
+var DSYNC_BEATS = [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 4];
+function dsyncApply(set) {
+  var n = S.dsync | 0, kw = $$("#fxH .kw")[5]; if (kw) { kw.style.opacity = n > 0 ? "0.4" : "1"; kw.style.pointerEvents = n > 0 ? "none" : ""; }
+  if (n > 0 && set) setParam("dtime", Math.round(clamp(DSYNC_BEATS[n] * 60000 / 128, 20, 2000)), false);
+}
 function bandEff(hp, lp, b) { var k = Math.pow(2, b || 0), h = clamp(hp * k, 20, 20000), l = clamp(lp * k, 20, 20000); return [Math.min(h, l), l]; }
 function onParam(id, v, fromUI) {
   if (!inLoad && !PRE.applying) { var pr = { hp: ["lp", 1], lp: ["hp", -1], i_hp: ["i_lp", 1], i_lp: ["i_hp", -1] }[id]; if (pr && (pr[1] > 0 ? v > S[pr[0]] : v < S[pr[0]])) { setParam(id, S[pr[0]], true); return; } }
@@ -1371,11 +1406,12 @@ function onParam(id, v, fromUI) {
   if (id === "trim" && E.inG) E.inG.gain.setTargetAtTime(lin(v), ctx.currentTime, 0.02);
   if (id === "src" && E.playing && v !== "file") startSrc();
   if (id === "view") setView(v);
+  if (id === "dsync" || (id === "dtime" && !fromUI && (S.dsync | 0) > 0)) dsyncApply(id === "dsync");
   if (id === "mode") {
     setModeUI();
     tabPresets(v); schedMeasure();
   }
-  if (S.mode === "reverb" ? MEAS_R[id] : S.mode === "delay" ? MEAS_D[id] : false) schedMeasure();
+  if ((S.mode === "reverb" || S.mode === "home") ? MEAS_R[id] : S.mode === "delay" ? MEAS_D[id] : false) schedMeasure();
   if (id === "graph" || id === "rev_on" || id === "del_on" || id === "ifx_on" || id === "wfx_on" || id === "mod_on" || id === "mix" || id === "dmix") routeNote();
 }
 document.addEventListener("keydown", function (e) {
@@ -1498,12 +1534,12 @@ function drawMove(c) {
 }
 function specLines() {
   if (S.mode === "fx") return [{ id: "i_hp", f: S.i_hp, name: "In HP", col: COL.blue, dflt: 20 }, { id: "i_lp", f: S.i_lp, name: "In LP", col: COL.blue, dflt: 20000 }];
-  if (S.mode === "reverb") return [{ id: "hp", f: S.hp, name: "HP", col: COL.blue, dflt: 20 }, { id: "damp", f: S.damp, name: "Damp", col: COL.acc, dflt: 6000 }, { id: "lp", f: S.lp, name: "LP", col: COL.blue, dflt: 20000 }];
+  if (S.mode === "reverb" || S.mode === "home") return [{ id: "hp", f: S.hp, name: "HP", col: COL.blue, dflt: 20 }, { id: "damp", f: S.damp, name: "Damp", col: COL.acc, dflt: 6000 }, { id: "lp", f: S.lp, name: "LP", col: COL.blue, dflt: 20000 }];
   if (S.mode === "mod") return [];
   return [{ id: "ddamp", f: S.ddamp, name: "Damp", col: COL.acc, dflt: 5000 }];
 }
 function drawSpec(c) {
-  var g = c.g, w = c.w, h = c.h, P = { l: 46, r: 16, t: 22, b: 28 }, pw = w - P.l - P.r, ph = h - P.t - P.b, d, rev = S.mode === "reverb";
+  var g = c.g, w = c.w, h = c.h, P = { l: 46, r: 16, t: 22, b: 28 }, pw = w - P.l - P.r, ph = h - P.t - P.b, d, rev = S.mode === "reverb" || S.mode === "home";
   var X = function (f) { return P.l + fxp(f, pw); }, Y = function (db) { return P.t + (-clamp(db, -90, 0)) / 90 * ph; };
   g.fillStyle = "#06080a"; g.fillRect(0, 0, w, h); axisFont(g);
   for (d = 0; d >= -90; d -= 15) { var y = Math.round(Y(d)) + 0.5; g.strokeStyle = "#1a2422"; g.beginPath(); g.moveTo(P.l, y); g.lineTo(w - P.r, y); g.stroke(); g.fillStyle = "#8f8bd6"; g.textAlign = "right"; g.textBaseline = "middle"; g.fillText(d + " dB", P.l - 6, y); }
@@ -1736,7 +1772,7 @@ function drawMeters(c) {
 }
 var roT = 0;
 function updRo() {
-  var pk = Math.max(MH.hOutL, MH.hOutR), pi = Math.max(MH.hInL, MH.hInR), f = function (v) { return v > -89 ? v.toFixed(1) : "-inf"; }, rev = S.mode === "reverb", a, b;
+  var pk = Math.max(MH.hOutL, MH.hOutR), pi = Math.max(MH.hInL, MH.hInR), f = function (v) { return v > -89 ? v.toFixed(1) : "-inf"; }, rev = S.mode === "reverb" || S.mode === "home", a, b;
   if (rev) { a = ["RT60", M.rev ? (M.rev.rt !== null ? M.rev.rt.toFixed(1) + " s" : ">12 s") : "..."]; b = ["Mix", Math.round(S.mix * 100) + " %"]; }
   else if (S.mode === "mod") { a = ["Speed", S.m_speed.toFixed(2) + " Hz"]; b = ["Mix", Math.round(S.m_mix * 100) + " %"]; }
   else { a = ["Echo", fmtMs(S.dtime)]; b = ["Mix", Math.round(S.dmix * 100) + " %"]; }
@@ -1745,7 +1781,7 @@ function updRo() {
 }
 PAINT.push(function (dt, ts) {
   updMeters(dt); var c = fit(cv);
-  if (c) { if (S.view === "spec") drawSpec(c); else if (S.mode === "fx") drawRoute(c, ts); else if (S.mode === "reverb") drawDecay(c); else if (S.mode === "mod") drawMove(c); else drawEchoes(c); }
+  if (c) { if (S.view === "spec") drawSpec(c); else if (S.mode === "fx") drawRoute(c, ts); else if (S.mode === "reverb" || S.mode === "home") drawDecay(c); else if (S.mode === "mod") drawMove(c); else drawEchoes(c); }
   var m = fit(cvM); if (m) drawMeters(m); roT += dt; if (roT > 0.15) { roT = 0; updRo(); }
 });
 
@@ -1839,7 +1875,7 @@ function legacyRoute(v) {
   setParam("graph", m[0], true); setParam("rev_on", !!m[1], true); setParam("del_on", !!m[2], true);
 }
 /* per tab presets keep what the other tabs hold; switching tab does not change the sound */
-var TABSET = { reverb: [FACT_R, RK], delay: [FACT_D, DK], mod: [FACT_M, MDK], fx: [FACT_F, FK] }, LASTPRE = { reverb: "Init", delay: "Init", mod: "Init", fx: "Init" };
+var TABSET = { home: [[], []], reverb: [FACT_R, RK], delay: [FACT_D, DK], mod: [FACT_M, MDK], fx: [FACT_F, FK] }, LASTPRE = { home: "Init", reverb: "Init", delay: "Init", mod: "Init", fx: "Init" };
 function tabPresets(mode) {
   var t = TABSET[mode]; PRE.factory = t[0]; PRE.keys = t[1]; PRE.ukey = KIT.key + "." + mode + ".user.v1"; var u = store(PRE.ukey);
   PRE.user = Array.isArray(u) ? u.filter(function (p) { return p && typeof p.name === "string" && p.v && typeof p.v === "object"; }) : [];
@@ -1865,6 +1901,7 @@ var MAIN_F = [
   mp("Gated Snare (big 80s)", [R_("Gated Snare"), F_("Gated Snare Chain"), { v: { mix: 0.5, del_on: false } }]),
   mp("Trance Gate Tail", [R_("Plate Snare"), D_("Falling Stairs"), F_("Trance Gate 1/16"), { v: { del_on: true, w_bpm: 140 } }])
 ];
+TABSET.home = [MAIN_F, MK];
 var MAINU = "shimmerstuff.main.user.v1", mainUser = [], mainIdx = 0;
 (function () {
   var u = store(MAINU); mainUser = Array.isArray(u) ? u.filter(function (p) { return p && typeof p.name === "string" && p.v && typeof p.v === "object"; }) : [];

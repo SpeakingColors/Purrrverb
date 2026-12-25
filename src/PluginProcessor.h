@@ -45,8 +45,9 @@ public:
 
     static const juce::StringArray& typeNames();
     static const juce::StringArray& ratioNames();
+    static const juce::StringArray& delaySyncNames();
     static constexpr float kRatioBeats[7] = { 0.25f, 0.5f, 1.f, 2.f, 4.f, 8.f, 16.f };
-    // presets. Tab presets set only the controls of their tab (0 reverb, 1 delay, 2 modulation, 3 FX and routing); main presets set the whole plugin.
+    // presets. Tab presets set only the controls of their tab (0 reverb, 1 delay, 2 modulation, 3 FX and routing, 4 Home = the main presets); main presets set the whole plugin.
     int numTabPresets(int tab) const;
     juce::String tabPresetName(int tab, int i) const;
     void applyTabPreset(int tab, int i);
@@ -55,7 +56,7 @@ public:
     void applyMainPreset(int i);
     void applyUserPresetXml(const juce::XmlElement&);
     juce::XmlElement* makePresetXml(int tab = -1) const;     // tab -1 = the whole plugin
-    int lastTabPreset[4] = { 0, 0, 0, 0 };
+    int lastTabPreset[4] = { 0, 0, 0, 0 };   // tabs 0..3; the Home tab (4) lists the main presets
     // audio taps for the spectrum view: the last 4096 mono samples of the input and the output
     static constexpr int kTap = 4096;
     std::array<std::atomic<float>, kTap> tapIn, tapOut;

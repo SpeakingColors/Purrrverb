@@ -10,7 +10,7 @@ using V = std::vector<std::pair<const char*, float>>;
 struct Pre { const char* name; V v; const char* graph = nullptr; };
 
 inline const std::vector<const char*>& reverbKeys() { static const std::vector<const char*> k { "rev_on", "type", "gsync", "decay", "damp", "predelay", "size", "mod", "color", "shift", "shimmer", "shift2", "shimmer2", "splevel", "shlevel", "lxlevel", "hp", "lp", "rband", "mix", "bass", "xover", "shape", "spread", "diff", "spin", "wander", "early", "lexmix", "lexmode", "shim_on", "rspec", "rlevel" }; return k; }
-inline const std::vector<const char*>& delayKeys() { static const std::vector<const char*> k { "del_on", "dtime", "dfb", "dshift", "dshim", "ddamp", "dmix", "dxfb", "dwide", "dtap2", "dratio2", "dvoices", "dslope", "dwander", "dspin", "ddiff", "dtype", "dhold", "dduck", "dthr", "dsmear", "dmod", "drate", "dlevel" }; return k; }
+inline const std::vector<const char*>& delayKeys() { static const std::vector<const char*> k { "del_on", "dtime", "dsync", "dfb", "dshift", "dshim", "ddamp", "dmix", "dxfb", "dwide", "dtap2", "dratio2", "dvoices", "dslope", "dwander", "dspin", "ddiff", "dtype", "dhold", "dduck", "dthr", "dsmear", "dmod", "drate", "dlevel" }; return k; }
 inline const std::vector<const char*>& fxKeys() { static const std::vector<const char*> k { "route", "rev_on", "del_on", "mod_on", "ifx_on", "wfx_on", "i_hp", "i_lp", "i_band", "i_drive", "i_mix", "w_drive", "w_smix", "w_depth", "w_qmix", "w_duck", "w_drel", "w_dmode", "w_dsrc", "w_dshape", "w_drate", "w_dratio", "w_width", "w_boost", "w_lim", "lim_in", "lim_out" }; return k; }
 
 // w_dmode: 0 follow, 1 free, 2 BPM sync. w_dsrc: 0 none, 1 plugin input, 2 sidechain. w_dratio: 0 1/16, 1 1/8, 2 1/4, 3 1/2, 4 1 bar, 5 2 bars, 6 4 bars.
@@ -44,7 +44,7 @@ inline const std::vector<Pre>& delayPresets()
 {
     static const std::vector<Pre> p = {
         { "Init", {} },
-        { "Octave Echo", {} },
+        { "Octave Echo", { { "dtime", 375 }, { "dfb", .5f }, { "dshift", 12 }, { "dshim", 1 }, { "dmix", .4f } } },
         { "Rising Stairs", { { "dtime", 375 }, { "dfb", .6f }, { "ddamp", 6000 }, { "dmix", .35f } } },
         { "Falling Stairs", { { "dshift", -12 }, { "dfb", .55f } } },
         { "Fifth Up Echo", { { "dshift", 7 }, { "dshim", .7f }, { "dtime", 500 } } },
@@ -61,6 +61,10 @@ inline const std::vector<Pre>& delayPresets()
         { "Chorus Echo", { { "dtype", 3 }, { "dshift", 0 }, { "dshim", 0 }, { "dtime", 420 }, { "dfb", .5f }, { "dmod", .5f }, { "drate", 1 }, { "dmix", .35f } } },
         { "Reverse Echo", { { "dtype", 4 }, { "dshift", 0 }, { "dshim", 0 }, { "dtime", 500 }, { "dfb", .5f }, { "ddamp", 6000 }, { "dmix", .4f } } },
         { "Ducked Dotted Echo", { { "dshift", 0 }, { "dshim", 0 }, { "dtime", 300 }, { "dfb", .5f }, { "dduck", .7f }, { "dthr", .3f }, { "dmix", .4f } } },
+        { "Synced 1/8 Dotted Lead", { { "dsync", 3 }, { "dfb", .45f }, { "dshift", 0 }, { "dshim", 0 }, { "ddamp", 6500 }, { "dmix", .3f } } },
+        { "Synced 1/4 Tape", { { "dsync", 4 }, { "dtype", 1 }, { "dshift", 0 }, { "dshim", 0 }, { "dfb", .5f }, { "dsmear", .4f }, { "dmod", .6f }, { "drate", .7f }, { "dmix", .35f } } },
+        { "Synced 1/8 Ping Pong", { { "dsync", 2 }, { "dtype", 2 }, { "dshift", 0 }, { "dshim", 0 }, { "dfb", .6f }, { "dmix", .35f } } },
+        { "Synced Octave Climb", { { "dsync", 4 }, { "dshift", 12 }, { "dshim", 1 }, { "dfb", .6f }, { "dmix", .4f } } },
     };
     return p;
 }
@@ -132,14 +136,19 @@ inline const std::vector<Main>& mainPresets()
 {
     static const std::vector<Main> p = {
         { "Init (reverb only)", "Init", "Init", "Init (reverb only)", { { "type", 1 }, { "shim_on", 1 }, { "decay", .6f }, { "mix", .35f } } },
-        { "Hoover Lead Space", "Hoover Lead Tail", "Lead Echo (dotted 1/8 at 150)", "Lead Space (HP in, duck)", {} },
-        { "Trance Pluck Wash", "Trance Pluck Space", "Subtle Shimmer Slap", "Parallel Space", {} },
-        { "Pumping Shimmer Pad", "Shimmer Pad Bloom", "Octave Echo", "Sync Pump 1/4", { { "del_on", 0 } } },
-        { "Octave Cathedral + Echo", "Octave Up Cathedral", "Rising Stairs", "Reverb into Delay", { { "w_boost", 2 } } },
-        { "Delay Clouds into Reverb", "Down Drone", "Ambient Cloud", "Delay into Reverb", { { "w_qmix", .3f }, { "w_depth", .5f } } },
-        { "FX Between: Dirty Echo Tail", "Velvet Wash", "Plain Dark Delay", "FX between Delay and Reverb", {} },
+        { "Hoover Lead Space", "Hoover Lead Tail", "Lead Echo (dotted 1/8 at 150)", "Lead Space (HP in, duck)", { { "dsync", 3 }, { "mod_on", 1 } }, "Wide Chorus Pad" },
+        { "Trance Pluck Wash", "Trance Pluck Space", "Subtle Shimmer Slap", "Parallel Space", { { "dsync", 2 }, { "mod_on", 1 } }, "Slow Phaser" },
+        { "Pumping Shimmer Pad", "Shimmer Pad Bloom", "Octave Echo", "Sync Pump 1/4", { { "del_on", 1 }, { "dsync", 4 }, { "mod_on", 1 } }, "Lush Chorus" },
+        { "Octave Cathedral + Echo", "Octave Up Cathedral", "Rising Stairs", "Reverb into Delay", { { "w_boost", 2 }, { "dsync", 3 }, { "mod_on", 1 } }, "Deep Phaser 12" },
+        { "Delay Clouds into Reverb", "Down Drone", "Ambient Cloud", "Delay into Reverb", { { "w_qmix", .3f }, { "w_depth", .5f }, { "mod_on", 1 } }, "Wide Chorus Pad" },
+        { "FX Between: Dirty Echo Tail", "Velvet Wash", "Plain Dark Delay", "FX between Delay and Reverb", { { "del_on", 1 }, { "dsync", 4 }, { "mod_on", 1 } }, "Rotary Slow" },
         { "Gated Snare (big 80s)", "Gated Snare", "Init", "Gated Snare Chain", { { "mix", .5f }, { "del_on", 0 } } },
-        { "Trance Gate Tail", "Plate Snare", "Falling Stairs", "Trance Gate 1/16", { { "del_on", 1 } } },
+        { "Trance Gate Tail", "Plate Snare", "Falling Stairs", "Trance Gate 1/16", { { "del_on", 1 }, { "dsync", 2 }, { "mod_on", 1 } }, "Trance Tremolo" },
+        { "Rotary Dream Hall", "Shimmer Pad Bloom", "Tape Echo", "Wide Bright Wash", { { "del_on", 1 }, { "dsync", 3 }, { "mod_on", 1 } }, "Rotary Fast" },
+        { "Jet Plate Echo", "Plate Snare", "Ping Pong", "Parallel Space", { { "del_on", 1 }, { "dsync", 4 }, { "mod_on", 1 } }, "Jet Flanger" },
+        { "Supersaw Space", "Hoover Lead Tail", "Chorus Echo", "Wide Bright Wash", { { "del_on", 1 }, { "dsync", 2 }, { "mod_on", 1 } }, "Supersaw Subtle" },
+        { "Offbeat Swell Cloud", "Down Drone", "Voice Cloud", "Offbeat Swell 1/2", { { "del_on", 1 }, { "dsync", 6 } } },
+        { "Reverse Echo Trance", "Trance Pluck Space", "Reverse Echo", "Trance Gate 1/16", { { "del_on", 1 }, { "dsync", 5 }, { "mod_on", 1 } }, "Auto Pan" },
     };
     return p;
 }
