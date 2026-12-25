@@ -32,8 +32,8 @@ Call Stack (most recent call first):
 -- Looking for pthread_create in pthread
 -- Looking for pthread_create in pthread - not found
 -- Found Threads: TRUE
--- Configuring done (139.1s)
--- Generating done (0.1s)
+-- Configuring done (137.8s)
+-- Generating done (0.2s)
 CMake Warning (unused-cli):
   Manually-specified variables were not used by the project:
 
@@ -179,6 +179,7 @@ D:\a\Purrrverb\Purrrverb\build\_deps\juce-src\modules\juce_gui_basics\juce_gui_b
   juce_audio_plugin_client_VST2.cpp
   juce_audio_plugin_client_VST3.cpp
   Building Custom Rule D:/a/Purrrverb/Purrrverb/CMakeLists.txt
+  reverb_test.cpp
 C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244: 'initializing': conversion from '_Ty' to '_Ty2', possible loss of data [D:\a\Purrrverb\Purrrverb\build\preset_test.vcxproj]
 C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         with [D:\a\Purrrverb\Purrrverb\build\preset_test.vcxproj]
 C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         [ [D:\a\Purrrverb\Purrrverb\build\preset_test.vcxproj]
@@ -201,7 +202,6 @@ C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025
               D:\a\Purrrverb\Purrrverb\src\Presets.h(19,39):
               see the first reference to 'std::pair<const char *,float>::pair' in 'ssp::reverbPresets'
   
-  reverb_test.cpp
   preset_test.vcxproj -> D:\a\Purrrverb\Purrrverb\build\Release\preset_test.exe
   fx_test.vcxproj -> D:\a\Purrrverb\Purrrverb\build\Release\fx_test.exe
   reverb_test.vcxproj -> D:\a\Purrrverb\Purrrverb\build\Release\reverb_test.exe
