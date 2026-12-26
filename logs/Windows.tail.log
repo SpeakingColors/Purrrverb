@@ -32,8 +32,8 @@ Call Stack (most recent call first):
 -- Looking for pthread_create in pthread
 -- Looking for pthread_create in pthread - not found
 -- Found Threads: TRUE
--- Configuring done (151.3s)
--- Generating done (0.2s)
+-- Configuring done (118.2s)
+-- Generating done (0.1s)
 CMake Warning (unused-cli):
   Manually-specified variables were not used by the project:
 
@@ -46,8 +46,8 @@ MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
   Checking File Globs
   1>Checking Build System
   Generating Shimmerstuff_artefacts/JuceLibraryCode/Shimmerstuff_resources.rc
-  Building Custom Rule D:/a/Purrrverb/Purrrverb/CMakeLists.txt
   Building VST3 manifest helper for Shimmerstuff
+  Building Custom Rule D:/a/Purrrverb/Purrrverb/CMakeLists.txt
   Shimmerstuff_rc_lib.vcxproj -> D:\a\Purrrverb\Purrrverb\build\Shimmerstuff_rc_lib.dir\Release\Shimmerstuff_rc_lib.lib
   -- The CXX compiler identification is MSVC 19.52.37032.0
   -- Detecting CXX compiler ABI info
@@ -55,7 +55,7 @@ MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
   -- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
   -- Detecting CXX compile features
   -- Detecting CXX compile features - done
-  -- Configuring done (2.4s)
+  -- Configuring done (1.8s)
   -- Generating done (0.0s)
   -- Build files have been written to: D:/a/Purrrverb/Purrrverb/build/vst3_helpers/Shimmerstuff
   MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
