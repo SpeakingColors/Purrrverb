@@ -131,7 +131,7 @@ struct Setup
         String d; d << "[Desktop Entry]\nType=Application\nName=" << name() << "\nComment=" << info["comment"].toString() << "\nExec=" << q(app()) << "\nIcon=" << icon().getFullPathName()
           << "\nCategories=AudioVideo;Audio;\nStartupWMClass=" << name() << "\nActions=manual;remove;\n\n[Desktop Action manual]\nName=Open the manual\nExec=xdg-open " << q(manual())
           << "\n\n[Desktop Action remove]\nName=Remove " << name() << "\nExec=" << q(remover()) << "\n";
-        desktop().getParentDirectory().createDirectory(); if (! desktop().replaceWithText(d)) return juce::Result::fail("cannot write " + desktop().getFullPathName());
+        desktop().getParentDirectory().createDirectory(); if (! desktop().replaceWithText(d, false, false, "\n")) return juce::Result::fail("cannot write " + desktop().getFullPathName());
 
         const auto runtime = info["flatpak_runtime"].toString(); const auto daws = flatpakDaws(runtime);
         if (has("extension.flatpak") && ! daws.isEmpty())
