@@ -6,7 +6,7 @@ Purrrverb: nine reverb types with shimmer, a second reverb engine (Lexicat), shi
 
 Reverb types: plate, hall, velvet, room, chamber, arena, spring, gated and reverse. DSP is header-only (`src/Reverb.h`, `src/Fx.h`) with unit tests.
 
-Status: pre-release 0.1.0. Every knob is automatable. The routing graph is saved with presets and projects but is not an automatable parameter. The Decay view measures a private copy of the reverb. The duck sources "rig kick" from the mockup are not in the plugin (plugin input and sidechain input are). Not yet auditioned by ear.
+Every knob is automatable. The routing graph is saved with presets and projects but is not an automatable parameter. The Decay view measures a private copy of the reverb. The duck sources "rig kick" from the mockup are not in the plugin (plugin input and sidechain input are).
 
     sh tests/run.sh
 
