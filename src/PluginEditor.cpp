@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+#include "CatHead.h"
 #include "Studio87Link.h"
 #include <catui/CatLookAndFeel.h>
 #include <complex>
@@ -1371,7 +1372,7 @@ void Body::paint(juce::Graphics& g)
 {
     g.fillAll(col::panel);
     g.setGradientFill(juce::ColourGradient(juce::Colour(0xff1e1f23), (float) IW * 0.5f, 0.f, col::panel, (float) IW * 0.5f, 520.f, false)); g.fillRect(0, 0, IW, 520);
-    catui::drawCatHead(g, { 14.f, 14.f, 44.f, 44.f }, col::ink, col::panel);
+    ss::catHead().drawWithin(g, { 10.f, 10.f, 52.f, 50.f }, juce::RectanglePlacement::centred, 1.f);
     g.setColour(col::ink); g.setFont(font(32.f, true, 0.12f)); g.drawText(kHeadTitle[tab], 68, 8, 360, 38, juce::Justification::left);
     g.setColour(col::yellow); g.setFont(font(12.f, false, 0.32f)); g.drawText("STUDIO 87", 70, 46, 200, 16, juce::Justification::left);
     g.setColour(col::line); g.drawHorizontalLine(78, 14.f, (float) IW - 14.f); g.drawVerticalLine(852, 98.f, 142.f);
