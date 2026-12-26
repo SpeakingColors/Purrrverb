@@ -8,12 +8,12 @@ sudo flatpak install -y --noninteractive flathub com.bitwig.BitwigStudio fm.reap
 Xvfb :6 -screen 0 1600x1200x24 & sleep 2; export DISPLAY=:6
 dbus-run-session -- "$s" --install || fail "installer reported a problem"
 for a in com.bitwig.BitwigStudio fm.reaper.Reaper; do
-  flatpak run --command=sh $a -c "find -L /app/extensions/Plugins/vst3/$n.vst3 -name '*.so'" | grep . || fail "$a does not see the plugin"
-  flatpak run --command=sh $a -c "ls -d ~/.vst3/$n.vst3" || echo "note: $a does not see ~/.vst3"
-  flatpak run --command=sh $a -c "ldd /app/extensions/Plugins/vst3/$n.vst3/Contents/x86_64-linux/$n.so" | grep "not found" && fail "$a: missing libraries"
+  flatpak run --command=sh $a -c "find -L '/app/extensions/Plugins/vst3/$n.vst3' -name '*.so'" | grep . || fail "$a does not see the plugin"
+  flatpak run --command=sh $a -c "ls -d ~/.vst3/'$n.vst3'" || echo "note: $a does not see ~/.vst3"
+  flatpak run --command=sh $a -c "ldd '/app/extensions/Plugins/vst3/$n.vst3/Contents/x86_64-linux/$n.so'" | grep "not found" && fail "$a: missing libraries"
 done
 timeout 90 dbus-run-session -- flatpak run fm.reaper.Reaper -nosplash > r.log 2>&1
-ini=$(find "$HOME/.var/app/fm.reaper.Reaper" "$HOME/.config/REAPER" -name 'reaper-vstplugins*.ini' 2>/dev/null | head -1); echo "scan file: $ini"; grep -i "$n" "$ini" || { tail -5 r.log; fail "Reaper did not load the plugin"; }
+ini=$(find "$HOME/.var/app/fm.reaper.Reaper" "$HOME/.config/REAPER" -name 'reaper-vstplugins*.ini' 2>/dev/null | head -1); echo "scan file: $ini"; grep -i -E "$(echo "$n" | sed "s/ /[ _]/g")" "$ini" || { tail -5 r.log; fail "Reaper did not load the plugin"; }
 dbus-run-session -- "$s" --remove || fail "remove"
 flatpak run --command=sh com.bitwig.BitwigStudio -c "ls /app/extensions/Plugins/vst3" 2>/dev/null | grep "$n" && fail "still there after removing"
 echo "::notice::Bitwig (Flatpak) sees it, Reaper (Flatpak) loaded it, removing leaves nothing"

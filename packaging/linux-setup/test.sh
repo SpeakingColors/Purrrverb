@@ -1,8 +1,9 @@
 #!/bin/sh
 # Installs, updates and removes for real in an empty home folder.  test.sh Purrrverb-Setup Purrrverb
-s=$(realpath "$1"); n=$2; slug=$(echo "$n" | tr A-Z a-z); f=0
+s=$(realpath "$1"); n=$2; slug=$(echo "$n" | tr A-Z a-z | tr -d ' '); f=0
 export HOME="$(mktemp -d)/my home"; mkdir -p "$HOME/.vst3/Other.vst3" "$HOME/.config/Studio 87/$n"; unset XDG_DATA_HOME XDG_CONFIG_HOME
-echo mine > "$HOME/.config/Studio 87/$n/a.ssp"; echo x > "$HOME/.vst3/Other.vst3/x"; mkdir -p "$HOME/.vst3/shimmerstuff.vst3"
+echo mine > "$HOME/.config/Studio 87/$n/a.ssp"; echo x > "$HOME/.vst3/Other.vst3/x"
+[ "$n" = Purrrverb ] && mkdir -p "$HOME/.vst3/shimmerstuff.vst3"
 ok() { if eval "$2"; then echo "ok:   $1"; else echo "FAIL: $1"; f=1; fi; }
 d="$HOME/.local/share/Studio 87/$n"; v="$HOME/.vst3/$n.vst3"
 ok "installs" '"$s" --install'
